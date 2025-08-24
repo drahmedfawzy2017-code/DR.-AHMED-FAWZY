@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أدوية علاج الأطفال الشائعة بالجرعات حسب السن والوزن – إعداد د. أحمد فوزي عبدالعال</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge" id="site-badge">💊 <span data-i18n="badge">أدوية علاج الأطفال الشائعة</span></div>
+        <div class="title" id="site-title">أدوية علاج الأطفال الشائعة بالجرعات حسب السن والوزن</div>
+        <div class="subtitle" id="site-sub">إعداد دكتور أحمد فوزي عبدالعال – Pediatric common medicines with dosing by age & weight</div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button id="btn-ar" class="active" onclick="setLang('ar')">العربية</button>
+        <button id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <div class="card search">
+      <input id="searchBox" type="text" placeholder="🔎 ابحث باسم الدواء أو الاستخدام... / Search by drug or use..." oninput="renderMedicineList()"/>
+      <span class="chip" data-i18n="source">المصدر: دليل الأدوية الشائعة للأطفال</span>
+    </div>
+
+    <div class="grid cols-3" style="margin-top:16px">
+      <div class="card">
+        <div class="section-title" data-i18n="ageWeight">العمر والوزن المثالي</div>
+        <div class="grid cols-2">
+          <div>
+            <label data-i18n="ageLabel">العمر</label>
+            <div class="row">
+              <input id="ageValue" type="number" min="0" step="1" placeholder="مثال: 8" />
+              <select id="ageUnit">
+                <option value="months" selected data-i18n="months">شهور</option>
+                <option value="years" data-i18n="years">سنوات</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label data-i18n="weightKnown">الوزن (اختياري إن لم يكن معروفًا نحسبه تقديريًا)</label>
+            <div class="row">
+              <input id="weightKg" type="number" min="0" step="0.1" placeholder="كجم" />
+              <button class="btn ghost" onclick="estimateWeight()" data-i18n="estimate">احسب الوزن المثالي</button>
+            </div>
+          </div>
+        </div>
+        <div id="weightResult" class="card result" style="margin-top:12px"></div>
+        <p class="note" data-i18n="ageNote">*الحساب تقديري بالمعادلات المعتمدة للأطفال (يفضل إدخال الوزن الحقيقي إن كان متاحًا).</p>
+      </div>
+
+      <div class="card">
+        <div class="section-title" data-i18n="doseCalc">حاسبة الجرعات حسب الوزن</div>
+        <div class="grid cols-2">
+          <div>
+            <label data-i18n="category">الفئة</label>
+            <select id="category" onchange="populateDrugs()"></select>
+          </div>
+          <div>
+            <label data-i18n="drug">الدواء</label>
+            <select id="drug" onchange="prepareDrug()"></select>
+          </div>
+          <div>
+            <label data-i18n="concentration">تركيز الشراب (mg/mL)</label>
+            <input id="concentration" type="number" step="0.1" placeholder="مثال شائع: باراسيتامول 24 mg/mL" />
+          </div>
+          <div>
+            <label data-i18n="freq">عدد الجرعات/اليوم (إن وجد)</label>
+            <input id="freq" type="number" step="1" min="1" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" onclick="calculateDose()">⚖️ <span data-i18n="calcBtn">احسب الجرعة</span></button>
+          <button class="btn secondary" onclick="resetCalc()" data-i18n="reset">إعادة الضبط</button>
+        </div>
+        <div id="doseResult" class="card result" style="margin-top:12px"></div>
+        <p class="note">
+          <span data-i18n="concHints">قيم تركيزات شائعة للشراب (للتسهيل ويمكن تغييرها): باراسيتامول 120mg/5mL ⇒ 24 mg/mL • إيبوبروفين 100mg/5mL ⇒ 20 mg/mL • أموكسيسيلين 250mg/5mL ⇒ 50 mg/mL.</span>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-title" data-i18n="allMeds">قائمة الأدوية (حسب الفئة)</div>
+        <div class="tabs" id="tabs"></div>
+        <div style="max-height:420px;overflow:auto;margin-top:10px">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thGeneric">الاسم العلمي</th>
+                <th data-i18n="thBrand">الاسم التجاري</th>
+                <th data-i18n="thUse">الاستخدام</th>
+                <th data-i18n="thDose">الجرعة حسب الوزن</th>
+              </tr>
+            </thead>
+            <tbody id="medList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="card" style="padding:14px">
+        ⚠️ <strong data-i18n="disclaimerTitle">تنبيه طبي مهم</strong>:
+        <span data-i18n="disclaimer">هذه الأداة تعليمية لمساعدة الحساب فقط ولا تغني عن تقييم الطبيب. يرجى مراجعة التحذيرات، موانع الاستعمال، والحساسية، وضبط الجرعة في حالات الكلى/الكبد. لا تُعطى الأسبرين للأطفال. لا يُعطى إيبوبروفين لمن هم دون 6 أشهر إلا بتوجيه طبي. في الرضع وحديثي الولادة والجرعات العالية أو الحقن الوريدي يجب الرجوع لإرشادات متخصصة.</span>
+      </div>
+    </footer>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
